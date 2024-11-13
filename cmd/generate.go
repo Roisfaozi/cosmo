@@ -5,6 +5,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/Roisfaozi/cosmo/pkg"
+	"github.com/barasher/go-exiftool"
 	"io"
 	"log"
 	"os"
@@ -21,7 +23,7 @@ type MetadataResponse struct {
 	Description string `json:"description"`
 }
 
-var prompt = "Analyze this image and provide detailed metadata in the following JSON format for adobe stock:\nimportant, don't use words this, that, these, special characters, :, etc. title A rich keywords title descriptive minimum arround 70 to 200 characters, don\\'t repeat words. Keywords tags 50 keyword words based on subject, object, event, place. Output format: <tag1>, <tag2>, <tag3>,  ..., <tagN> description A detailed 2-3 sentence description with rich keywords\nExample:\n{ \"title\": \"Abstract Blue Flowing Waves Background Design\", \"tags\": \"abstract, background, blue, wave, flow, fluid, curve, smooth, elegant, design, art, modern, dynamic, motion, energy, light, dark, gradient, 3d, render, illustration, backdrop, wallpaper, futuristic, minimal, simple, clean, shape, form, pattern, texture, bright, vibrant, deep, rich, color, style, graphic, digital, creative, imagination, concept, idea, element, detail, composition, visual, aesthetic, artistic, beautiful, attractive, stylish, trendy, contemporary\", \"description\": \"Abstract background with smooth, flowing blue waves. The elegant curves and dynamic motion create a sense of energy and fluidity. Ideal for modern and futuristic designs, this background adds a touch of sophistication and visual appeal.\" }\n\nEnsure all responses are factual and based solely on visible elements in the image. Keep the format consistent and ensure valid JSON structure."
+var prompt = "Analyze this image and provide detailed metadata for adobe stock:\nimportant, don't use words this, that, these, special characters, :, etc. title A rich keywords title descriptive minimum arround 70 to 200 characters, don\\'t repeat words. Keywords tags 50 keyword words based on subject, object, event, place. Output format: <tag1>, <tag2>, <tag3>,  ..., <tagN> description A detailed 2-3 sentence description with rich keywords\nThe output must be in JSON.\nExample:\n{ \"title\": \"Abstract Blue Flowing Waves Background Design\", \"tags\": \"abstract, background, blue, wave, flow, fluid, curve, smooth, elegant, design, art, modern, dynamic, motion, energy, light, dark, gradient, 3d, render, illustration, backdrop, wallpaper, futuristic, minimal, simple, clean, shape, form, pattern, texture, bright, vibrant, deep, rich, color, style, graphic, digital, creative, imagination, concept, idea, element, detail, composition, visual, aesthetic, artistic, beautiful, attractive, stylish, trendy, contemporary\", \"description\": \"Abstract background with smooth, flowing blue waves. The elegant curves and dynamic motion create a sense of energy and fluidity. Ideal for modern and futuristic designs, this background adds a touch of sophistication and visual appeal.\" }\n\nEnsure all responses are factual and based solely on visible elements in the image."
 
 // GenerateMetadataCommand returns a cobra.Command that generates metadata for images
 // using Anthropic's Claude API via Google Vertex AI
@@ -63,7 +65,7 @@ func GenerateMetadata(dir, outputCSV, region, project string) error {
 	modelName := os.Getenv("GOOGLE_CLOUD_VERTEX_MODEL")
 	log.Println(modelName)
 	if modelName == "" {
-		modelName = "gemini-1.5-flash-001"
+		modelName = "gemini-1.5-pro-002"
 	}
 	ctx := context.Background()
 
@@ -89,7 +91,11 @@ func GenerateMetadata(dir, outputCSV, region, project string) error {
 	csvData := [][]string{
 		{"SourceFile", "ObjectName", "Caption-Absctract", "Keywords", "CopyrightStatus", "Marked", "CopyrightNotice"},
 	}
-
+	e, err := exiftool.NewExiftool()
+	if err != nil {
+		return fmt.Errorf("failed to initialize ExifTool: %w", err)
+	}
+	defer e.Close()
 	for _, file := range files {
 		log.Printf("Processing %s", file)
 
@@ -142,6 +148,8 @@ func GenerateMetadata(dir, outputCSV, region, project string) error {
 			"TRUE",
 			"All Rights Reserved",
 		}
+		pkg.UpdateMetadata(e, file, metadata.Title, metadata.Description, metadata.Keywords, "protected", "TRUE", "All Rights Reserved")
+		log.Println("ini: ", file, metadata.Title)
 		csvData = append(csvData, csvRow)
 		time.Sleep(1 * time.Minute)
 	}

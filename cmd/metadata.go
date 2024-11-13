@@ -3,6 +3,7 @@ package cmd
 import (
 	"encoding/csv"
 	"fmt"
+	"github.com/Roisfaozi/cosmo/pkg"
 	"log"
 	"os"
 
@@ -85,56 +86,26 @@ func UpdateMetadataFromCSV(csvPath string) error {
 
 		filePath := record[0]
 		objectName := record[1]
+		captionAbsctract := record[2]
 		keywords := ""
 		copyrightStatus := ""
 		marked := ""
 		copyrightNotice := ""
 
-		if len(record) > 2 {
-			keywords = record[2]
-		}
 		if len(record) > 3 {
-			copyrightStatus = record[3]
+			keywords = record[3]
 		}
 		if len(record) > 4 {
-			marked = record[4]
+			copyrightStatus = record[4]
 		}
 		if len(record) > 5 {
-			copyrightNotice = record[5]
+			marked = record[5]
+		}
+		if len(record) > 6 {
+			copyrightNotice = record[6]
 		}
 
-		updateMetadata(e, filePath, objectName, keywords, copyrightStatus, marked, copyrightNotice)
+		pkg.UpdateMetadata(e, filePath, objectName, captionAbsctract, keywords, copyrightStatus, marked, copyrightNotice)
 	}
 	return nil
-}
-
-// updateMetadata updates the metadata of the given file with the given values.
-//
-// Note that this function does not handle any errors that may occur when updating
-// the metadata. If an error occurs, it will be logged, but the function will not
-// return an error.
-func updateMetadata(e *exiftool.Exiftool, filePath, objectName, keywords, copyrightStatus, marked, copyrightNotice string) {
-	metas := e.ExtractMetadata(filePath)
-
-	metas[0].SetString("Title", objectName)
-	metas[0].SetString("ObjectName", objectName)
-	metas[0].SetString("Caption-Abstract", objectName)
-	metas[0].SetString("XPSubject", objectName)
-	metas[0].SetString("CopyrightStatus", copyrightStatus)
-	metas[0].SetString("Marked", marked)
-	metas[0].SetString("CopyrightNotice", copyrightNotice)
-	metas[0].SetString("LastKeywordIPTC", keywords)
-	metas[0].SetString("LastKeywordXMP", keywords)
-	metas[0].SetString("Subject", keywords)
-	metas[0].SetString("Keywords", "")
-	// Write metadata to the file
-	e.WriteMetadata(metas) // No return value to handle, so we assume success if no panic or log output
-
-	altered := e.ExtractMetadata(filePath)
-	title, _ := altered[0].GetString("ObjectName")
-
-	fmt.Println("Updated Title: ", title)
-	
-	// Log success message
-	log.Printf("Successfully updated metadata for: %s", filePath)
 }

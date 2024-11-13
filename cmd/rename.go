@@ -43,6 +43,7 @@ func RenameCommand() *cobra.Command {
 //
 // * SourceFile: the original file name
 // * ObjectName: the new file name
+// * Caption-Absctract: the new file name
 // * Keywords: always empty
 // * CopyrightStatus: always "protected"
 // * Marked: always "TRUE"
@@ -62,7 +63,7 @@ func RenameImages(dir, ext string) error {
 	writer := csv.NewWriter(csvFile)
 	defer writer.Flush()
 
-	writer.Write([]string{"SourceFile", "ObjectName", "Keywords", "CopyrightStatus", "Marked", "CopyrightNotice"})
+	writer.Write([]string{"SourceFile", "ObjectName", "Caption-Absctract", "Keywords", "CopyrightStatus", "Marked", "CopyrightNotice"})
 
 	for i, file := range files {
 		newName := fmt.Sprintf("image_%03d%s", i+1, ext)

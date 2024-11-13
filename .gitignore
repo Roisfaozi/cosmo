@@ -8,7 +8,6 @@ code_context.txt
 
 .idea
 dist
-pkg
 
 
 ./**.json
