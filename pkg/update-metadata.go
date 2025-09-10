@@ -16,8 +16,8 @@ func UpdateMetadata(e *exiftool.Exiftool, filePath, objectName, captionAbsctract
 
 	metas[0].SetString("Title", objectName)
 	metas[0].SetString("ObjectName", objectName)
-	metas[0].SetString("Caption-Abstract", objectName)
-	metas[0].SetString("XPSubject", objectName)
+	metas[0].SetString("Caption-Abstract", captionAbsctract)
+	metas[0].SetString("XPSubject", captionAbsctract)
 	metas[0].SetString("CopyrightStatus", copyrightStatus)
 	metas[0].SetString("Marked", marked)
 	metas[0].SetString("CopyrightNotice", copyrightNotice)
@@ -29,10 +29,9 @@ func UpdateMetadata(e *exiftool.Exiftool, filePath, objectName, captionAbsctract
 	e.WriteMetadata(metas) // No return value to handle, so we assume success if no panic or log output
 
 	altered := e.ExtractMetadata(filePath)
-	title, _ := altered[0].GetString("ObjectName")
+	descripsi, _ := altered[0].GetString("Caption-Abstract")
 
-	fmt.Println("Param Title: ", objectName)
-	fmt.Println("Updated Title: ", title)
+	fmt.Println("Updated Title: ", descripsi)
 
 	// Log success message
 	log.Printf("Successfully updated metadata for: %s", filePath)

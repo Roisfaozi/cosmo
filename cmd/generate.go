@@ -63,7 +63,6 @@ func GenerateMetadataCommand() *cobra.Command {
 func GenerateMetadata(dir, outputCSV, region, project string) error {
 
 	modelName := os.Getenv("GOOGLE_CLOUD_VERTEX_MODEL")
-	log.Println(modelName)
 	if modelName == "" {
 		modelName = "gemini-1.5-pro-002"
 	}
@@ -84,9 +83,9 @@ func GenerateMetadata(dir, outputCSV, region, project string) error {
 		if err != nil {
 			return fmt.Errorf("failed to read directory: %w", err)
 		}
+
 		files = append(files, fs...)
 	}
-	log.Println("init files", files)
 	// Prepare CSV data
 	csvData := [][]string{
 		{"SourceFile", "ObjectName", "Caption-Absctract", "Keywords", "CopyrightStatus", "Marked", "CopyrightNotice"},
@@ -151,7 +150,7 @@ func GenerateMetadata(dir, outputCSV, region, project string) error {
 		pkg.UpdateMetadata(e, file, metadata.Title, metadata.Description, metadata.Keywords, "protected", "TRUE", "All Rights Reserved")
 		log.Println("ini: ", file, metadata.Title)
 		csvData = append(csvData, csvRow)
-		time.Sleep(1 * time.Minute)
+		time.Sleep(15 * time.Second)
 	}
 
 	// Write CSV file
